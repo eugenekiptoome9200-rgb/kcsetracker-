@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KCSE Revision Tracker</title>
+<style>
+:root{--bg:#ffffff;--card:#fff;--text:#22204a;--muted:#6a678f;--line:#ffd9a8;--accent:#ff4f81;--accent-soft:#ffe6ee;--danger:#e03131}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+h1{margin:0;font-size:1.6rem}
+.sub{color:var(--muted);margin:2px 0 0;font-size:.95rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.big{font-size:2rem;font-weight:700;color:var(--accent)}
+.label{color:var(--muted);font-size:.85rem}
+.bar{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+input,button,select{font:inherit;color:inherit}
+input[type=text],input[type=date]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:hover{opacity:.85}
+.add-subject{display:flex;gap:8px;margin-bottom:20px}
+.add-subject input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card h2{margin:0;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pct{color:var(--accent);font-weight:700;font-size:.95rem}
+ul{list-style:none;margin:12px 0 10px;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+li label{flex:1;cursor:pointer}
+li.done label{text-decoration:line-through;color:var(--muted)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.x{border:0;background:none;color:var(--muted);padding:2px 6px}
+.x:hover{color:var(--danger)}
+.add-topic{display:flex;gap:6px}
+.add-topic input{flex:1}
+.foot{display:flex;justify-content:space-between;margin-top:10px;font-size:.85rem}
+.link{border:0;background:none;color:var(--muted);padding:0;text-decoration:underline}
+.link.del:hover{color:var(--danger)}
+li{flex-wrap:wrap}
+.notes{flex-basis:100%;display:none;background:var(--accent-soft);border-radius:8px;padding:6px 10px;font-size:.88rem;margin:4px 0}
+.notes.open{display:block}
+.notes p{margin:4px 0;padding-left:12px;position:relative}
+.notes p::before{content:"•";position:absolute;left:0;color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip{display:inline-block;background:var(--accent-soft);border-radius:99px;padding:2px 10px;margin:3px 3px 3px 0;font-size:.85rem}
+details{border-top:1px dashed var(--line);padding:8px 0;margin-top:6px}summary{cursor:pointer;font-weight:600}
+.ans{white-space:pre-line;background:var(--accent-soft);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.92rem}
+.tips p{margin:5px 0;padding-left:14px;position:relative}.tips p::before{content:"•";position:absolute;left:0;color:var(--accent)}
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}.dd>div{border-radius:10px;padding:8px 12px}.yes{background:var(--accent-soft)}.no{background:rgba(192,57,43,.13)}.dd h3{margin:4px 0;font-size:1rem}
+header{background:linear-gradient(135deg,#ff4f81,#ff9f1c 55%,#2ec4b6);color:#fff;padding:18px 20px;border-radius:18px;box-shadow:0 6px 18px rgba(255,79,129,.3)}
+header .sub,header .label{color:#fff}
+.panel{box-shadow:0 2px 8px rgba(80,60,160,.1)}
+.summary .panel{border-top:5px solid #ff4f81}
+.summary .panel:nth-child(2){border-top-color:#2ec4b6}.summary .panel:nth-child(2) .big{color:#14a89b}
+.summary .panel:nth-child(3){border-top-color:#ff9f1c}.summary .panel:nth-child(3) .big{color:#f08a00}
+.card{--ac:#ff4f81;border-top:5px solid var(--ac)}
+.grid>.card:nth-child(5n+2){--ac:#4361ee}.grid>.card:nth-child(5n+3){--ac:#2ec4b6}.grid>.card:nth-child(5n+4){--ac:#ff9f1c}.grid>.card:nth-child(5n+5){--ac:#9b5de5}
+.card .bar>i{background:var(--ac)}.card .bar{background:color-mix(in srgb,var(--ac) 20%,transparent)}
+.card .pct{color:var(--ac)}.card input[type=checkbox]{accent-color:var(--ac)}
+button{border-radius:99px}button.primary{background:linear-gradient(135deg,#ff4f81,#ff9f1c);border:0;color:#fff;font-weight:600}
+.tabs button{font-weight:600}.tabs button.on{background:linear-gradient(135deg,#ff4f81,#ff9f1c);border-color:transparent}
+.chip{background:#ffe08a;color:#5a3d00}.chip:nth-child(3n+2){background:#b8f2e6;color:#06483f}.chip:nth-child(3n){background:#d9ccff;color:#3b1d8f}
+summary{color:var(--accent)}
+#grid{display:block}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:16px;padding:14px 12px 22px;background:linear-gradient(transparent calc(100% - 10px),#b9772f calc(100% - 10px));border-radius:10px}
+.book{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-height:170px;padding:14px 12px 12px 28px;border:0;border-radius:6px 14px 14px 6px;background:linear-gradient(135deg,var(--bc),color-mix(in srgb,var(--bc) 65%,#000));color:#fff;box-shadow:4px 6px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .15s}
+.book:hover,.book.open{transform:translateY(-6px) rotate(-1deg)}
+.book.open{outline:3px solid #fff8;outline-offset:2px}
+.book .spine{position:absolute;left:0;top:0;bottom:0;width:14px;background:rgba(0,0,0,.25);border-radius:6px 0 0 6px}
+.book .bt{font-weight:800;font-size:1.05rem;line-height:1.2;word-break:break-word}
+.book .bp{display:block;font-size:.8rem}
+.book .bbar{display:block;height:6px;background:rgba(255,255,255,.35);border-radius:9px;overflow:hidden;margin-top:6px}.book .bbar i{display:block;height:100%;background:#fff}
+.bookview{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:12px solid var(--bc);border-radius:6px 16px 16px 6px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.bvhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.bvhead h2{margin:0;color:var(--bc);font-size:1.25rem}
+.bookview .bar>i{background:var(--bc)}.bookview .bar{background:color-mix(in srgb,var(--bc) 20%,transparent)}
+.chapter{border-bottom:1px dashed var(--line);padding:10px 0}
+.chead{display:flex;align-items:center;gap:8px}.chead label{flex:1;cursor:pointer}
+.chapter.done .chead label{text-decoration:line-through;color:var(--muted)}
+.chapter .notes{display:block;margin:8px 0 2px 26px}
+.bookview input[type=checkbox]{accent-color:var(--bc)}
+.ph{margin:20px 0 4px;color:var(--bc);font-size:1.1rem}.sub2{margin:16px 0 4px;font-weight:700;color:var(--bc)}
+.src{color:var(--muted);font-size:.85rem;margin-top:20px}.src a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📚 KCSE Revision Tracker</h1>
+      <p class="sub">Tick off topics as you revise. Your progress saves in this browser.</p>
+    </div>
+    <div>
+      <div class="label">KCSE start date</div>
+      <input type="date" id="examDate">
+    </div>
+  </header>
+
+  <section class="summary">
+    <div class="panel"><div class="label">Overall progress</div><div class="big" id="overall">0%</div><div class="bar"><i id="overallBar"></i></div></div>
+    <div class="panel"><div class="label">Topics done</div><div class="big" id="count">0 / 0</div></div>
+    <div class="panel"><div class="label">Days to KCSE</div><div class="big" id="days">—</div></div>
+  </section>
+
+  <form class="add-subject" id="subjectForm">
+    <input type="text" id="subjectName" placeholder="Add a subject (e.g. Computer Studies)" required>
+    <button class="primary">Add subject</button>
+  </form>
+
+  <main class="grid" id="grid"></main>
+  <section class="panel" style="margin-top:24px">
+    <h2 style="margin:0">🏆 How to pass your exams</h2>
+    <p class="label" style="margin:4px 0 0">A simple strategy from now until the last paper. Tap each heading to open it.</p>
+    <details open><summary>1. Plan your revision timetable</summary><div class="tips">
+      <p>Set your KCSE start date at the top of this page, then count the weeks left and divide them between subjects.</p>
+      <p>Study in 40–45 minute blocks with 10-minute breaks. Do your hardest subject when you are most alert.</p>
+      <p>Give weak topics the most time, but touch strong topics every week so you don’t forget them.</p>
+      <p>Revise each topic three times: learn it, practise it, then retest it after a day, a week and a month.</p>
+      <p>Keep weekends for full past papers done in the real exam time.</p></div></details>
+    <details><summary>2. Revise actively, not just by reading</summary><div class="tips">
+      <p>Do past KCSE papers and mark yourself with the marking scheme. Write every mistake in an error book and redo it a week later.</p>
+      <p>Explain a topic aloud or teach a friend. If you can’t explain it, you haven’t learnt it yet.</p>
+      <p>Make flashcards for formulas, equations, definitions and dates. Draw mind maps and diagrams.</p>
+      <p>Form a small study group of serious classmates and quiz each other.</p></div></details>
+    <details><summary>3. Exam techniques that earn marks</summary><div class="tips">
+      <p>Read the instructions, then spend about 5 minutes scanning the whole paper.</p>
+      <p>Share your time by marks: roughly one minute per mark. Start with questions you know and return to hard ones.</p>
+      <p>Maths, Physics and Chemistry: show every step of the working, write formulas, and include units and the correct accuracy. Method marks are given even when the final answer is wrong.</p>
+      <p>Watch the command word: state (short), explain (give reasons), describe (say what happens), compare (similarities and differences), calculate (show working).</p>
+      <p>Languages: plan your essay in 3 minutes, keep to the topic and leave time to proofread.</p>
+      <p>Sciences and Geography: draw neat labelled diagrams in pencil and label graph axes.</p>
+      <p>Never leave a question blank. Write what you know. Use the last 10 minutes to check.</p></div></details>
+    <details><summary>4. Before the exam: do and don’t</summary>
+      <div class="dd">
+        <div class="yes"><h3>✅ Do</h3><div class="tips">
+          <p>Sleep 7–8 hours, especially the night before.</p>
+          <p>Eat proper meals and drink water.</p>
+          <p>Revise lightly: formulas, summaries, your error book.</p>
+          <p>Pack your index number, ID, pens, pencils, ruler, calculator and mathematical set the night before.</p>
+          <p>Know the timetable and venue, and arrive 30 minutes early.</p>
+          <p>Take short walks and breaks to stay calm.</p></div></div>
+        <div class="no"><h3>❌ Don’t</h3><div class="tips">
+          <p>Don’t stay up all night cramming.</p>
+          <p>Don’t start a brand new topic the night before.</p>
+          <p>Don’t skip meals or use energy drinks and other stimulants to stay awake.</p>
+          <p>Don’t chase “leaked papers” or cheating. Exam malpractice can cancel your results and bring legal action.</p>
+          <p>Don’t carry phones or notes into the exam room.</p>
+          <p>Don’t discuss the last paper afterwards. Focus on the next one.</p></div></div>
+      </div></details>
+    <details><summary>5. On exam day</summary><div class="tips">
+      <p>Eat breakfast and arrive early. Take three slow breaths before you start.</p>
+      <p>Check your calculator is in degree mode, and write your index number correctly.</p>
+      <p>If you get stuck, move on and come back. One hard question should never cost you the rest of the paper.</p>
+      <p>Keep an eye on the clock and stay until time is up, because you can always improve an answer.</p></div></details>
+    <details><summary>6. Look after your mind and body</summary><div class="tips">
+      <p>Exercise, pray or meditate, and keep up with friends. A rested mind remembers more.</p>
+      <p>Feeling anxious is normal. Talk to a teacher, parent or friend if the pressure is too much.</p>
+      <p>Compare yourself with your own last score, not with others. Small daily progress adds up.</p></div></details>
+  </section>
+  
+  <section class="panel" id="bk" style="margin-top:24px;display:none">
+    <h2 style="margin:0">💾 Backup &amp; restore</h2>
+    <p class="label" style="margin:4px 0 8px">To save: tap “Make backup code”, copy the text and keep it safe (for example, send it to yourself on WhatsApp). To restore: paste the code below and tap “Restore from code”.</p>
+    <textarea id="bkText" rows="5" aria-label="Backup code" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.8rem"></textarea>
+    <div class="add-topic" style="margin-top:8px"><button class="primary" id="bkMake">Make backup code</button><button id="bkRestore">Restore from code</button></div>
+  </section>
+  <p class="src">Tap 📖 beside a topic for key revision points. These are condensed summaries: always confirm against the official <a href="https://www.knec.ac.ke" target="_blank" rel="noopener">KNEC</a> syllabus, KICD textbooks and past papers.</p>
+  <p style="margin-top:24px; display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+    <button class="link" id="exportData">📥 Export progress backup</button>
+    <button class="link" id="importBtn">📤 Import backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+    <button class="link del" id="reset">Reset everything to defaults</button>
+    <button class="link" id="pasteBtn">📋 Copy/paste backup</button>
+    <span id="msg" class="label" role="status"></span>
+  </p>
+</div>
+
+<script>
+const DEFAULTS = {
+  "Mathematics": ["Algebra","Quadratic expressions","Logarithms","Sequences & series","Trigonometry","Vectors","Matrices & transformations","Statistics","Probability","Circles & geometry"],
+  "English": ["Grammar","Comprehension","Cloze test","Oral skills","Set books","Essay & composition"],
+  "Kiswahili": ["Isimu jamii","Ufahamu","Sarufi","Insha","Fasihi simulizi","Fasihi andishi"],
+  "Biology": ["Cell biology","Nutrition","Transport","Respiration","Genetics","Ecology","Reproduction"],
+  "Chemistry": ["Atomic structure","Acids, bases & salts","Organic chemistry","Electrochemistry","Rates of reaction","Energy changes"],
+  "Physics": ["Measurements","Forces & motion","Electricity","Waves","Magnetism","Radioactivity"],
+  "History & Government": ["Early man","Colonial rule","Nationalism","Independence Kenya","Government structure"],
+  "Geography": ["Map work","Weather & climate","Mining","Agriculture","Transport & trade"],
+  "Business Studies": ["Introduction to business","Accounting","Marketing","Banking","Insurance"],
+  "CRE": ["Creation","Moral values","Church & society","African heritage"]
+};
+const NOTES = {
+/* Mathematics */
+"Algebra":"Simplify by collecting like terms; factorise using common factors or grouping.|Solve linear equations and inequalities; on a number line, multiply/divide by a negative flips the sign.|Simultaneous equations: elimination or substitution.|Change the subject of a formula by doing the same operation on both sides.",
+"Quadratic expressions":"Factorise ax²+bx+c by finding two numbers that multiply to ac and add to b.|Formula: x = (−b ± √(b²−4ac)) / 2a.|Discriminant b²−4ac: >0 two roots, =0 one repeated root, <0 no real roots.|Completing the square: add (b/2)² to both sides.",
+"Logarithms":"a^m = N is the same as log_a N = m.|log(xy) = log x + log y; log(x/y) = log x − log y; log xⁿ = n log x.|log_a a = 1 and log 1 = 0.|Solve exponential equations by taking logs of both sides.",
+"Sequences & series":"Arithmetic progression (AP): Tₙ = a + (n−1)d; Sₙ = n/2 [2a + (n−1)d].|Geometric progression (GP): Tₙ = arⁿ⁻¹; Sₙ = a(rⁿ−1)/(r−1).|Common difference d is added; common ratio r is multiplied.",
+"Trigonometry":"SOH CAH TOA for right-angled triangles.|Sine rule: a/sin A = b/sin B. Cosine rule: a² = b² + c² − 2bc cos A.|Area of a triangle = ½ab sin C.|Know exact values for 30°, 45°, 60°; use the graph of sin, cos, tan for amplitude and period.",
+"Vectors":"Vector AB = b − a (position vector of B minus A).|Magnitude of (x, y) = √(x² + y²).|Points are collinear if one vector is a scalar multiple of the other.|Midpoint of AB = ½(a + b); a point dividing in ratio m:n uses (n·a + m·b)/(m+n).",
+"Matrices & transformations":"Determinant of [a b; c d] = ad − bc; inverse = (1/det)[d −b; −c a].|Image = matrix × object coordinates (as column vectors).|Transformations: reflection, rotation, enlargement, translation, shear, stretch.|Area scale factor = |determinant|.",
+"Statistics":"Mean = Σfx/Σf; median is the middle value; mode is the most frequent.|Use cumulative frequency (ogive) to read median and quartiles.|Variance = Σf(x − mean)²/Σf; standard deviation is its square root.",
+"Probability":"P(event) = favourable outcomes / total outcomes, between 0 and 1.|Independent events: P(A and B) = P(A) × P(B).|Mutually exclusive: P(A or B) = P(A) + P(B).|Use tree diagrams for combined events; subtract when there is no replacement.",
+"Circles & geometry":"Angle at the centre is twice the angle at the circumference.|Angles in the same segment are equal; angle in a semicircle = 90°.|Opposite angles of a cyclic quadrilateral add to 180°.|A tangent is perpendicular to the radius; tangents from one point are equal.",
+/* English */
+"Grammar":"Know parts of speech, tenses, subject–verb agreement, articles and prepositions.|Reported speech: shift the tense back and change pronouns and time words.|Practise conditionals, passive voice and phrasal verbs.",
+"Comprehension":"Read the passage twice before answering.|Answer in full sentences using your own words; quote only when asked.|For vocabulary questions, use context clues; for summary, keep to the points asked for.",
+"Cloze test":"Read the whole passage first for meaning.|Use clues around each gap: part of speech, tense, agreement, collocations.|Reread the finished passage to check it makes sense.",
+"Oral skills":"Learn the vowel and consonant sounds; practise minimal pairs (ship/sheep).|Word stress and sentence intonation change meaning.|Practise tongue twisters, poems and reading aloud.",
+"Set books":"For each set book know plot, setting, characters, themes, style and symbols.|Support each point with short evidence from the text.|Practise past-paper essay questions and plan before writing.",
+"Essay & composition":"Plan: introduction, body paragraphs, conclusion.|Each paragraph needs one main idea with a topic sentence.|Know formats: narrative, descriptive, argumentative, letter, report, speech, memo.|Vary sentence length; use idioms and proverbs correctly; proofread.",
+/* Kiswahili */
+"Isimu jamii":"Lugha katika jamii: lahaja, rejista (mahakamani, hospitalini, kanisani) na sajili.|Lugha ya kawaida dhidi ya lugha ya mtaani (Sheng).|Tambua sababu za mabadiliko ya lugha.",
+"Ufahamu":"Soma kifungu mara mbili.|Jibu kwa sentensi kamili kwa maneno yako mwenyewe.|Katika ufupisho, andika mawazo makuu tu.",
+"Sarufi":"Aina za maneno: nomino, vitenzi, vivumishi, vielezi, viunganishi, vihusishi.|Ngeli za nomino (A-WA, U-I, LI-YA, KI-VI, N, U-ZI, PA-KU-MU).|Njeo, kauli za vitenzi (tendea, tendwa, tendana, tendeka) na miundo ya sentensi.",
+"Insha":"Muundo: utangulizi, kiini, hitimisho.|Aina: barua, hotuba, ripoti, mdokezo, insha ya methali.|Tumia methali, nahau na tamathali za usemi; hakikisha tahajia na alama za uakifishaji.",
+"Fasihi simulizi":"Tanzu: hadithi, ngano, vitendawili, methali, nyimbo, misemo.|Sifa za fasihi simulizi: hutegemea mtendaji na hadhira, hubadilika.|Kazi: kuelimisha, kuburudisha, kuhifadhi utamaduni.",
+"Fasihi andishi":"Tanzu: riwaya, tamthilia, hadithi fupi, ushairi.|Chambua dhamira, maudhui, wahusika, mtindo, mandhari na fani.|Toa mifano kutoka kwa kitabu teule.",
+/* Biology */
+"Cell biology":"Organelles: nucleus (control), mitochondria (respiration), chloroplasts (photosynthesis), ribosomes (proteins).|Plant cells have a cell wall, vacuole and chloroplasts; animal cells do not.|Movement: diffusion, osmosis, active transport.|Mitosis gives identical cells; meiosis gives gametes.",
+"Nutrition":"Photosynthesis: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (light, chlorophyll).|Food classes: carbohydrates, proteins, lipids, vitamins, minerals, water, fibre.|Enzymes: amylase (starch), pepsin (protein), lipase (fats).|Know the structure of the alimentary canal and absorption in the ileum.",
+"Transport":"Plants: xylem carries water and minerals; phloem carries sugars (translocation).|Transpiration pulls water up; affected by light, temperature, humidity, wind.|Mammals: double circulation; arteries, veins, capillaries.|Blood: red cells (oxygen), white cells (defence), platelets (clotting), plasma.",
+"Respiration":"Aerobic: glucose + O₂ → CO₂ + H₂O + energy (ATP).|Anaerobic: yeast makes ethanol + CO₂; muscles make lactic acid.|Gaseous exchange occurs in the alveoli by diffusion.|Compare breathing, respiration and combustion.",
+"Genetics":"Genotype = genes; phenotype = observable trait.|Monohybrid cross: use a Punnett square; Mendel's 3:1 ratio in F₂.|Sex determination: XX female, XY male.|Mutations and conditions like sickle cell anaemia and haemophilia.",
+"Ecology":"Food chains and webs show energy flow; energy is lost at each trophic level.|Carbon and nitrogen cycles.|Population change depends on birth, death, immigration, emigration.|Pollution, conservation and sustainable use of resources.",
+"Reproduction":"Humans: male and female systems, menstrual cycle, fertilisation, pregnancy, birth.|Flowers: parts and functions, pollination (insect/wind), fertilisation, seed and fruit formation.|Compare sexual and asexual reproduction.",
+/* Chemistry */
+"Atomic structure":"Atoms: protons (+), neutrons (0), electrons (−).|Atomic number = protons; mass number = protons + neutrons.|Electron arrangement: 2, 8, 8…; valence electrons decide the group.|Isotopes: same protons, different neutrons.",
+"Acids, bases & salts":"pH below 7 acidic, 7 neutral, above 7 alkaline; indicators change colour.|Neutralisation: acid + base → salt + water.|Soluble salts: react acid with metal, oxide or carbonate; insoluble salts: precipitation.|Know strong vs weak acids and bases.",
+"Organic chemistry":"Alkanes CₙH₂ₙ₊₂ (saturated), alkenes CₙH₂ₙ, alkynes CₙH₂ₙ₋₂ (unsaturated).|Alkenes decolourise bromine water; alkanes undergo substitution.|Learn alcohols, carboxylic acids, esters and polymerisation.|Name compounds using the IUPAC rules.",
+"Electrochemistry":"Electrolysis: positive ions go to the cathode (reduction); negative ions to the anode (oxidation).|Use the electrochemical series to predict discharge.|Applications: electroplating, extracting aluminium, purifying copper.|Faraday: Q = It; moles of electrons.",
+"Rates of reaction":"Rate rises with higher concentration, temperature, surface area, pressure (gases) and with a catalyst.|Collision theory: more frequent, more energetic collisions.|Measure rate by gas volume, mass loss or time for a precipitate to cloud.",
+"Energy changes":"Exothermic: heat released, ΔH negative; endothermic: heat absorbed, ΔH positive.|Heat change q = mcΔT.|Enthalpies of combustion, neutralisation and solution.|Hess's law: total enthalpy change is independent of the route.",
+/* Physics */
+"Measurements":"SI units; convert between mm, cm, m.|Vernier calipers and micrometer screw gauge: read main scale + secondary scale.|Density = mass / volume.|Give answers with correct significant figures and units.",
+"Forces & motion":"v = u + at; s = ut + ½at²; v² = u² + 2as.|Newton's laws: F = ma; action and reaction are equal and opposite.|Momentum = mv; momentum is conserved in collisions.|Work = Fd; power = work/time; moments = force × perpendicular distance; pressure = F/A.",
+"Electricity":"V = IR; P = IV; energy = Pt.|Series: same current, voltages add; parallel: same voltage, currents add.|Resistors in series: R = R₁ + R₂; parallel: 1/R = 1/R₁ + 1/R₂.|Safe domestic wiring: live, neutral, earth, fuse.",
+"Waves":"v = fλ; T = 1/f.|Transverse (light) vs longitudinal (sound) waves.|Reflection, refraction, diffraction; Snell's law.|Electromagnetic spectrum: radio, microwave, infrared, visible, UV, X-ray, gamma.",
+"Magnetism":"Like poles repel, unlike attract.|Magnetic field lines go from North to South.|Electromagnets, motors and generators.|Transformer: Vₛ/Vₚ = Nₛ/Nₚ.",
+"Radioactivity":"Alpha (stopped by paper), beta (stopped by aluminium), gamma (needs thick lead).|Half-life: time for the activity to halve.|Balance nuclear equations using mass and atomic numbers.|Uses: medicine, dating, power; hazards and safety.",
+/* History & Government */
+"Early man":"Human evolution and Stone Age cultures.|Development of agriculture and domestication.|Early civilisations and trade.",
+"Colonial rule":"Partition of Africa: Berlin Conference 1884–85.|Direct vs indirect rule.|Land alienation and forced labour in Kenya.|African resistance and collaboration.",
+"Nationalism":"Causes and rise of African nationalism.|Political associations and trade unions in Kenya.|Mau Mau uprising from 1952.|Constitutional conferences leading to independence.",
+"Independence Kenya":"Kenya became independent on 12 December 1963.|Jomo Kenyatta was the first president.|Know the key political parties (KANU, KADU) and the independence constitution.",
+"Government structure":"Three arms of government: Executive, Legislature, Judiciary.|Constitution of Kenya 2010: Bill of Rights, devolution, 47 counties.|Separation of powers and checks and balances.|Citizenship, rights and duties.",
+/* Geography */
+"Map work":"Scale: ratio, statement and linear.|Grid references (four- and six-figure); bearings.|Calculate area, gradient and draw cross-sections.|Describe relief, drainage, vegetation and settlement from the map.",
+"Weather & climate":"Elements: temperature, rainfall, pressure, wind, humidity, cloud.|Rainfall types: relief, convectional, cyclonic.|Instruments: thermometer, rain gauge, barometer, anemometer, hygrometer; Stevenson screen.|Factors influencing the climate of Kenya.",
+"Mining":"Rock types: igneous, sedimentary, metamorphic.|Mining methods: open-cast, underground, quarrying.|Kenyan minerals such as soda ash (Lake Magadi), limestone, fluorspar.|Environmental effects of mining.",
+"Agriculture":"Subsistence vs commercial; plantation farming.|Kenyan crops: tea, coffee, sugarcane, horticulture.|Irrigation schemes (Mwea, Perkerra) and their benefits.|Problems and solutions facing farmers.",
+"Transport & trade":"Modes: road, rail, water, air, pipeline.|Mombasa port, SGR and road networks.|Domestic vs international trade; balance of trade.|Regional trade blocs like the EAC.",
+/* Business Studies */
+"Introduction to business":"Needs and wants, scarcity, production and consumption.|Types of ownership: sole proprietor, partnership, limited company, cooperative.|Business environment: economic, social, legal, technological.",
+"Accounting":"Accounting equation: Assets = Liabilities + Capital.|Source documents → books of original entry → ledger → trial balance.|Prepare income statement and balance sheet.|Know debit and credit rules.",
+"Marketing":"4Ps: product, price, place, promotion.|Market research and segmentation.|Branding and advertising media.|Channels of distribution.",
+"Banking":"Account types: savings, current, fixed deposit.|Cheques, loans, overdrafts and mobile money such as M-Pesa.|Central Bank of Kenya functions: issues currency, banker to government, controls inflation.",
+"Insurance":"Principles: utmost good faith, insurable interest, indemnity, subrogation, contribution, proximate cause.|Types: life, motor, fire, marine, liability.|Terms: premium, policy, claim, insurer, insured.",
+/* CRE */
+"Creation":"Biblical creation accounts in Genesis 1–2.|Humans made in God's image with the duty to care for creation (stewardship).|Compare with African views of creation.",
+"Moral values":"Honesty, integrity, respect, responsibility and self-control.|The Ten Commandments and Jesus' teaching.|Christian teaching on sexuality, marriage and HIV/AIDS.",
+"Church & society":"Role of the church in education, health and welfare.|Church and state relations; speaking against injustice.|Christian leadership and service.",
+"African heritage":"Traditional African beliefs about God, spirits and ancestors.|Rites of passage: birth, initiation, marriage, death.|Community life and values; compare with Christian teaching."
+};
+const openN = new Set();
+const noteBtn = t => NOTES[t.name] ? `<button class="x" data-notes="${t.id}" title="Study notes" aria-label="Study notes">📖</button>` : "";
+const notesHtml = t => NOTES[t.name] ? `<div class="notes ${openN.has(t.id)?"open":""}">${NOTES[t.name].split("|").map(p=>`<p>${esc(p)}</p>`).join("")}</div>` : "";
+const KEY = "kcse-tracker-v1";
+let state, uid = Date.now();
+
+function fresh(){
+  return {exam:"", subjects:Object.entries(DEFAULTS).map(([name,t])=>({id:"s"+(uid++),name,topics:t.map(x=>({id:"t"+(uid++),name:x,done:false}))}))};
+}
+function load(){
+  try{ state = JSON.parse(localStorage.getItem(KEY)) || fresh(); }catch(e){ state = fresh(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (d,t) => t ? Math.round(d/t*100) : 0;
+
+const PFX = {"Chemistry":"Chem: ","Physics":"Phys: "};
+function practiceHtml(name){
+  const keys = [];
+  if(PRACTICE[name]) keys.push(name);
+  if(PFX[name]) Object.keys(PRACTICE).forEach(k=>{ if(k.startsWith(PFX[name])) keys.push(k); });
+  if(!keys.length) return "";
+  return `<h3 class="ph">🎯 Revision questions &amp; predictions</h3><p class="label" style="margin:0 0 6px">Try each question first, then open it to see the full working. The focus areas are topics that often come up, not a guarantee.</p>`
+   + keys.map(k=>{
+      const d = PRACTICE[k];
+      return (k!==name ? `<div class="sub2">📌 ${esc(k.slice(PFX[name].length))}</div>` : "")
+        + (d.notes ? `<div class="ans">${esc(d.notes)}</div>` : "")
+        + `<div class="label" style="margin-top:6px">Often-tested areas</div><div>${d.focus.map(f=>`<span class="chip">${esc(f)}</span>`).join("")}</div>`
+        + d.qs.map((q,i)=>`<details><summary>Q${i+1} · ${esc(q[0])}: ${esc(q[1])}</summary><div class="ans">${esc(q[2])}</div></details>`).join("");
+   }).join("");
+}
+let openId = null;
+const BOOKCOLORS = ["#ff4f81","#4361ee","#2ec4b6","#ff9f1c","#9b5de5"];
+function render(){
+  let done = 0, total = 0;
+  const covers = state.subjects.map((s,i)=>{
+    const d = s.topics.filter(t=>t.done).length;
+    done += d; total += s.topics.length;
+    const p = pct(d, s.topics.length);
+    return `<button class="book ${s.id===openId?"open":""}" style="--bc:${BOOKCOLORS[i%5]}" data-book="${s.id}" aria-label="Open ${esc(s.name)}">
+      <span class="spine"></span><span class="bt">${esc(s.name)}</span>
+      <span><span class="bp">${p}% · ${d}/${s.topics.length} topics</span><span class="bbar"><i style="width:${p}%"></i></span></span></button>`;
+  }).join("");
+  const s = state.subjects.find(x=>x.id===openId);
+  let view = "";
+  if(s){
+    const d = s.topics.filter(t=>t.done).length, p = pct(d, s.topics.length);
+    view = `<article class="bookview" style="--bc:${BOOKCOLORS[state.subjects.indexOf(s)%5]}" data-s="${s.id}">
+      <div class="bvhead"><h2>📖 ${esc(s.name)}</h2><button class="x" data-book="${s.id}" aria-label="Close book">✕ Close</button></div>
+      <div class="bar"><i style="width:${p}%"></i></div>
+      ${s.topics.map((t,n)=>`<section class="chapter ${t.done?"done":""}"><div class="chead">
+        <input type="checkbox" id="${t.id}" data-t="${t.id}" ${t.done?"checked":""}>
+        <label for="${t.id}"><b>Chapter ${n+1}:</b> ${esc(t.name)}</label>
+        <button class="x" data-del-t="${t.id}" title="Remove topic" aria-label="Remove topic">✕</button></div>${notesHtml(t)}</section>`).join("")}
+      <div class="add-topic" style="margin-top:12px"><input type="text" placeholder="Add a chapter/topic" data-new="${s.id}"><button data-add="${s.id}">Add</button></div>
+      <div class="foot"><span class="label">${d} of ${s.topics.length} done</span><button class="link del" data-del-s="${s.id}">Delete subject</button></div>
+      ${practiceHtml(s.name)}
+    </article>`;
+  }
+  grid.innerHTML = `<div class="shelf"><p class="label" style="grid-column:1/-1;margin:0">📚 Tap a book to open it</p>${covers}</div>${view}`;
+  const op = pct(done,total);
+  overall.textContent = op+"%"; overallBar.style.width = op+"%";
+  count.textContent = done+" / "+total;
+  if(state.exam){
+    const n = Math.ceil((new Date(state.exam+"T00:00:00") - new Date())/864e5);
+    days.textContent = n >= 0 ? n : "Started";
+  } else days.textContent = "—";
+}
+
+const grid = document.getElementById("grid");
+grid.addEventListener("change", e=>{
+  const id = e.target.dataset.t; if(!id) return;
+  state.subjects.forEach(s=>s.topics.forEach(t=>{ if(t.id===id) t.done = e.target.checked; }));
+  save(); render();
+});
+function addTopic(sid){
+  const input = grid.querySelector(`[data-new="${sid}"]`);
+  const v = input.value.trim(); if(!v) return;
+  state.subjects.find(s=>s.id===sid).topics.push({id:"t"+(uid++),name:v,done:false});
+  save(); render();
+  grid.querySelector(`[data-new="${sid}"]`).focus();
+}
+grid.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.book){ openId = b.dataset.book===openId ? null : b.dataset.book; render(); const v = grid.querySelector(".bookview"); if(v) v.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  if(b.dataset.notes){const id=b.dataset.notes;openN.has(id)?openN.delete(id):openN.add(id);b.closest("li").querySelector(".notes").classList.toggle("open");return;}
+  if(b.dataset.add) addTopic(b.dataset.add);
+  if(b.dataset.delT){ state.subjects.forEach(s=>s.topics = s.topics.filter(t=>t.id!==b.dataset.delT)); save(); render(); }
+  if(b.dataset.delS && twice(b,b.dataset.delS)){ state.subjects = state.subjects.filter(s=>s.id!==b.dataset.delS); save(); render(); }
+});
+grid.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && e.target.dataset.new){ e.preventDefault(); addTopic(e.target.dataset.new); }
+});
+document.getElementById("subjectForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const v = subjectName.value.trim(); if(!v) return;
+  state.subjects.push({id:"s"+(uid++),name:v,topics:[]});
+  subjectName.value = ""; save(); render();
+});
+examDate.addEventListener("change", ()=>{ state.exam = examDate.value; save(); render(); });
+reset.addEventListener("click", ()=>{
+  if(twice(reset,"reset")){ state = fresh(); examDate.value = ""; save(); render(); }
+});
+
+const PRACTICE = {
+"Mathematics":{focus:["Quadratics & logarithms","AP / GP","Vectors","Matrices & transformations","Statistics (ogive, standard deviation)","Probability tree diagrams","Circle theorems","Compound interest & commercial arithmetic","Loci & 3-D geometry"],qs:[
+["Quadratics","Solve 2x² − 5x − 3 = 0.","ac = −6, so find two numbers that multiply to −6 and add to −5: −6 and +1.\n2x² − 6x + x − 3 = 0\n2x(x − 3) + 1(x − 3) = 0\n(2x + 1)(x − 3) = 0\nAnswer: x = −½ or x = 3."],
+["Logarithms","Solve log₂(x + 3) − log₂(x − 1) = 2.","Combine: log₂[(x + 3)/(x − 1)] = 2\nChange to index form: (x + 3)/(x − 1) = 2² = 4\nx + 3 = 4x − 4  →  7 = 3x\nAnswer: x = 7/3 (valid, since x − 1 > 0)."],
+["AP","The 3rd term of an AP is 11 and the 7th term is 27. Find a, d and S₂₀.","a + 2d = 11 … (i); a + 6d = 27 … (ii)\n(ii) − (i): 4d = 16  →  d = 4, so a = 11 − 8 = 3\nS₂₀ = 20/2 [2(3) + 19(4)] = 10 (6 + 76) = 820."],
+["Cosine rule","Two sides of a triangle are 7 cm and 8 cm with an angle of 60° between them. Find the third side.","a² = 7² + 8² − 2(7)(8) cos 60°\n= 49 + 64 − 112(0.5) = 113 − 56 = 57\na = √57 = 7.55 cm (3 s.f.)."],
+["Probability","A bag has 4 red and 6 blue balls. Two are drawn without replacement. Find P(both the same colour).","P(RR) = 4/10 × 3/9 = 12/90\nP(BB) = 6/10 × 5/9 = 30/90\nAdd (mutually exclusive): 42/90 = 7/15."],
+["Matrices","Find the inverse of [4 3; 2 2] and use it to solve 4x + 3y = 10, 2x + 2y = 6.","det = (4×2) − (3×2) = 2\nInverse = ½ [2 −3; −2 4] = [1 −1.5; −1 2]\n(x, y) = inverse × (10, 6) = (10 − 9, −10 + 12) = (1, 2)\nCheck: 4(1) + 3(2) = 10 ✓; 2(1) + 2(2) = 6 ✓."]]},
+"Physics":{focus:["Linear motion & Newton's laws","Electric circuits (series/parallel)","Waves, light & lenses","Heat (specific heat capacity)","Magnetism & transformers","Radioactivity & half-life","Pressure & Archimedes principle"],qs:[
+["Motion","A car accelerates from rest at 2 m/s² for 10 s. Find its final velocity and distance travelled.","v = u + at = 0 + (2 × 10) = 20 m/s\ns = ut + ½at² = 0 + ½(2)(10²) = 100 m."],
+["Circuits","A 6 Ω and a 3 Ω resistor are in parallel across a 12 V battery. Find total resistance and total current.","1/R = 1/6 + 1/3 = 3/6  →  R = 2 Ω\nI = V/R = 12 / 2 = 6 A."],
+["Waves","A wave has frequency 50 Hz and wavelength 4 m. Find its speed and period.","v = fλ = 50 × 4 = 200 m/s\nT = 1/f = 1/50 = 0.02 s."],
+["Radioactivity","A sample of 80 g has a half-life of 6 days. How much remains after 18 days?","Number of half-lives = 18 ÷ 6 = 3\n80 → 40 → 20 → 10\nAnswer: 10 g."],
+["Transformer","A transformer has 1200 primary turns, 240 V input and 12 V output. Find the secondary turns.","Vₛ/Vₚ = Nₛ/Nₚ\n12/240 = Nₛ/1200\nNₛ = (12 × 1200)/240 = 60 turns (a step-down transformer)."]]},
+"Chemistry":{focus:["Mole concept & volumetric analysis","Organic chemistry (alkenes, alkanols)","Electrolysis & Faraday","Rates of reaction","Energy changes & Hess's law","Gas laws","Extraction of metals","Acids, bases & salts"],qs:[
+["Mole concept","Find the mass of CO₂ produced when 10 g of CaCO₃ decomposes. (Ca = 40, C = 12, O = 16)","CaCO₃ → CaO + CO₂\nMolar mass CaCO₃ = 40 + 12 + 48 = 100\nMoles = 10/100 = 0.1; ratio 1:1, so 0.1 mol CO₂\nMass = 0.1 × 44 = 4.4 g."],
+["Molarity","5.3 g of Na₂CO₃ is dissolved to make 500 cm³ of solution. Find its molarity. (Na = 23)","Molar mass = 2(23) + 12 + 48 = 106\nMoles = 5.3/106 = 0.05\nMolarity = 0.05 ÷ 0.5 dm³ = 0.1 M."],
+["Titration","25.0 cm³ of NaOH neutralises 20.0 cm³ of 0.1 M HCl. Find the NaOH concentration.","HCl + NaOH → NaCl + H₂O (1:1)\nMoles HCl = 0.1 × 20/1000 = 0.002\nMoles NaOH = 0.002\nConcentration = 0.002 ÷ 0.025 = 0.08 M."],
+["Electrolysis","A current of 2 A flows for 30 minutes through copper(II) sulphate. Find the mass of Cu deposited. (Cu = 63.5, 1 F = 96500 C)","Q = It = 2 × (30 × 60) = 3600 C\nMoles of electrons = 3600/96500 = 0.0373\nCu²⁺ + 2e⁻ → Cu, so moles Cu = 0.0373/2 = 0.01865\nMass = 0.01865 × 63.5 = 1.18 g."],
+["Organic","Write the equation for the complete combustion of ethene and give a test to distinguish ethene from ethane.","C₂H₄ + 3O₂ → 2CO₂ + 2H₂O\nTest: shake each gas with bromine water. Ethene (unsaturated) decolourises it by addition; ethane does not."]]},
+"Biology":{focus:["Genetics & monohybrid crosses","Ecology & food webs","Nutrition & digestion","Respiration","Transport in plants and animals","Reproduction","Cell structure & microscopy","Osmosis"],qs:[
+["Genetics","Cross two heterozygous tall pea plants (Tt × Tt). Give the genotype and phenotype ratios.","Gametes: T, t × T, t\nPunnett square gives TT, Tt, Tt, tt\nGenotype ratio 1 TT : 2 Tt : 1 tt\nPhenotype ratio 3 tall : 1 short."],
+["Magnification","A cell drawing is 60 mm long; the actual cell is 0.2 mm. Find the magnification.","Magnification = image size ÷ actual size\n= 60 ÷ 0.2 = ×300."],
+["Transport","State three differences between xylem and phloem.","Xylem: dead cells, carry water and minerals upwards, walls strengthened with lignin.\nPhloem: living sieve tubes with companion cells, carry manufactured sugars in both directions."],
+["Photosynthesis","Write the photosynthesis equation and name three limiting factors.","6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (light, chlorophyll)\nLimiting factors: light intensity, carbon dioxide concentration, temperature."],
+["Respiration","Why do muscles ache after vigorous exercise?","Oxygen supply is too low, so muscles respire anaerobically: glucose → lactic acid + a little energy.\nLactic acid builds up and causes pain and fatigue. Deep breathing afterwards repays the oxygen debt."]]},
+"Geography":{focus:["Map work (scale, area, gradient)","Climate & weather elements","Mining in Kenya","Agriculture & irrigation","Tourism & wildlife","Rivers & drainage","Soil erosion & conservation","Transport & trade"],qs:[
+["Scale","Two towns are 6.4 cm apart on a 1:50 000 map. Find the actual distance in km.","6.4 × 50 000 = 320 000 cm\n320 000 ÷ 100 000 = 3.2 km."],
+["Area","A rectangular farm measures 4 cm by 3 cm on a 1:50 000 map. Find its actual area.","4 cm → 4 × 0.5 = 2 km; 3 cm → 3 × 0.5 = 1.5 km\nArea = 2 × 1.5 = 3 km²."],
+["Gradient","Two points are 100 m apart vertically and 2 km apart horizontally. Find the gradient.","Gradient = vertical interval ÷ horizontal distance\n= 100 m ÷ 2000 m = 1/20 (or 1 : 20)."],
+["Temperature range","A station's hottest month is 28°C and its coolest is 18°C. Find the annual temperature range.","Range = highest − lowest = 28 − 18 = 10°C."],
+["Relief rainfall","Explain how relief rainfall is formed.","Moist winds are forced up a mountain slope and cool.\nWater vapour condenses into clouds and falls as rain on the windward side.\nThe leeward side gets little rain (a rain shadow)."]]}
+};
+PRACTICE["Mathematics"].qs.push(
+["Compound interest","Sh 50 000 is invested at 10% p.a. compound interest for 3 years. Find the amount and the interest earned.","A = P(1 + r/100)ⁿ = 50 000 × (1.1)³\n(1.1)³ = 1.331\nA = 50 000 × 1.331 = Sh 66 550\nInterest = 66 550 − 50 000 = Sh 16 550."],
+["Vectors","A(1, 2) and B(5, 8). Find vector AB and its magnitude.","AB = OB − OA = (5 − 1, 8 − 2) = (4, 6)\n|AB| = √(4² + 6²) = √(16 + 36) = √52 = 7.21 units."],
+["Enlargement","Triangle A(1,1), B(3,1), C(1,2) is enlarged by scale factor 2, centre the origin. Find the image and compare areas.","Multiply each coordinate by 2: A′(2,2), B′(6,2), C′(2,4)\nArea of ABC = ½ × 2 × 1 = 1 unit²\nArea of A′B′C′ = ½ × 4 × 2 = 4 unit²\nArea scale factor = k² = 2² = 4 ✓."],
+["Standard deviation","Find the mean and standard deviation of 2, 4, 6, 8, 10.","Mean = 30/5 = 6\nDeviations (x − 6): −4, −2, 0, 2, 4\nSquares: 16, 4, 0, 4, 16, sum = 40\nVariance = 40/5 = 8\nStandard deviation = √8 = 2.83."],
+["Circle theorems","(a) In cyclic quadrilateral ABCD, angle A = 95°. Find angle C. (b) A tangent is drawn from a point 13 cm from the centre of a circle of radius 5 cm. Find the tangent length.","(a) Opposite angles of a cyclic quadrilateral add to 180°, so C = 180° − 95° = 85°.\n(b) The tangent is perpendicular to the radius, giving a right-angled triangle.\nTangent² = 13² − 5² = 169 − 25 = 144, so tangent = 12 cm."],
+["Inequalities","Solve 3x − 5 ≤ 7 and x + 2 > −1 together. List the integer solutions.","3x ≤ 12  →  x ≤ 4\nx > −3\nCombined: −3 < x ≤ 4\nIntegers: −2, −1, 0, 1, 2, 3, 4."],
+["Trig equation","Solve 2 sin x = 1 for 0° ≤ x ≤ 360°.","sin x = ½\nPrincipal value: x = 30°\nSine is also positive in the 2nd quadrant: x = 180° − 30° = 150°\nAnswer: x = 30° or 150°."]);
+PRACTICE["Physics"].qs.push(
+["Newton's 2nd law","A 20 N force acts on a 4 kg mass. Find the acceleration (a) on a smooth surface (b) when friction is 8 N.","(a) a = F/m = 20/4 = 5 m/s²\n(b) Net force = 20 − 8 = 12 N, so a = 12/4 = 3 m/s²."],
+["Work & power","A pump raises 200 kg of water through 15 m in 50 s. Find the work done and the power. (g = 10 m/s²)","Work = mgh = 200 × 10 × 15 = 30 000 J\nPower = work/time = 30 000 / 50 = 600 W."],
+["Heat","How much heat raises 2 kg of water from 20°C to 70°C? How long does a 2 kW heater take? (c = 4200 J/kg°C)","Q = mcΔθ = 2 × 4200 × 50 = 420 000 J\nTime = Q / P = 420 000 / 2000 = 210 s (3.5 minutes)."],
+["Lens","An object is 30 cm from a converging lens of focal length 10 cm. Find the image distance and magnification.","1/v = 1/f − 1/u = 1/10 − 1/30 = 2/30  →  v = 15 cm\nMagnification = v/u = 15/30 = 0.5\nThe image is real, inverted and diminished."],
+["Pressure","(a) A 500 N block rests on 0.25 m². Find the pressure. (b) Find the pressure at 5 m depth in water. (ρ = 1000 kg/m³, g = 10)","(a) P = F/A = 500 / 0.25 = 2000 Pa\n(b) P = ρgh = 1000 × 10 × 5 = 50 000 Pa."],
+["Electrical energy","Five 60 W bulbs are used 4 hours daily for 30 days. Find the cost at Sh 25 per kWh.","Total power = 5 × 60 = 300 W = 0.3 kW\nEnergy = 0.3 × 4 × 30 = 36 kWh\nCost = 36 × 25 = Sh 900."],
+["Momentum","A 2 kg trolley moving at 3 m/s collides and sticks to a stationary 1 kg trolley. Find their common velocity.","Momentum before = 2 × 3 + 1 × 0 = 6 kg m/s\nMomentum after = (2 + 1)v = 3v\n3v = 6  →  v = 2 m/s."]);
+PRACTICE["Chemistry"].qs.push(
+["Gas volume","2.4 g of magnesium reacts with excess HCl. Find the volume of hydrogen at r.t.p. (Mg = 24; molar gas volume = 24 dm³)","Mg + 2HCl → MgCl₂ + H₂\nMoles Mg = 2.4 / 24 = 0.1\nRatio 1:1, so moles H₂ = 0.1\nVolume = 0.1 × 24 = 2.4 dm³."],
+["Charles' law","300 cm³ of gas at 27°C is heated to 77°C at constant pressure. Find the new volume.","Convert to kelvin: T₁ = 27 + 273 = 300 K; T₂ = 77 + 273 = 350 K\nV₁/T₁ = V₂/T₂\nV₂ = 300 × 350 / 300 = 350 cm³."],
+["Empirical formula","A compound contains 40% C, 6.7% H and 53.3% O. Find its empirical formula. (C = 12, H = 1, O = 16)","Moles: C = 40/12 = 3.33; H = 6.7/1 = 6.7; O = 53.3/16 = 3.33\nDivide by the smallest (3.33): C = 1, H = 2, O = 1\nEmpirical formula = CH₂O."],
+["Enthalpy of neutralisation","50 cm³ of 1 M HCl is mixed with 50 cm³ of 1 M NaOH; the temperature rises by 6.5°C. Find ΔH per mole. (c = 4.2 J/g°C, density = 1 g/cm³)","Mass of solution = 100 g\nQ = mcΔT = 100 × 4.2 × 6.5 = 2730 J\nMoles of water formed = 1 × 50/1000 = 0.05\nΔH = −2730 / 0.05 = −54 600 J/mol = −54.6 kJ/mol (exothermic)."],
+["Oxidation state","Find the oxidation state of Mn in KMnO₄ and state what happens to it when it becomes Mn²⁺.","K = +1; O = −2, so 4 × (−2) = −8\nSum must be 0: (+1) + Mn + (−8) = 0  →  Mn = +7\nGoing from +7 to +2 is a decrease, so Mn is reduced (KMnO₄ is an oxidising agent)."],
+["Salt preparation","Describe how to prepare a dry sample of lead(II) chloride.","PbCl₂ is insoluble, so use precipitation.\nPb(NO₃)₂(aq) + 2NaCl(aq) → PbCl₂(s) + 2NaNO₃(aq)\nMix the two solutions, filter off the white solid, wash it with distilled water, then dry between filter papers."]);
+PRACTICE["Biology"].qs.push(
+["Osmosis","Potato strips lose mass in a concentrated sugar solution. Explain.","The solution has a lower water potential than the cell sap.\nWater leaves the cells by osmosis through the partially permeable membrane.\nThe cells lose turgor and become flaccid, so the strips lose mass."],
+["Enzymes","Name the enzyme, site of action and product for the digestion of starch, protein and fat.","Starch: amylase (mouth, small intestine) → maltose\nProtein: pepsin (stomach) → peptides; later enzymes give amino acids\nFat: lipase (small intestine) → fatty acids and glycerol."],
+["Heart","Trace the path of blood from the body back to the body through the heart.","Body → vena cava → right atrium → right ventricle → pulmonary artery → lungs (gets oxygen) → pulmonary vein → left atrium → left ventricle → aorta → body.\nThe left ventricle has the thickest wall to pump blood around the whole body."],
+["Energy flow","A food chain: grass → grasshopper → frog → snake. Producers have 10 000 kJ. How much reaches the frog, assuming 10% transfer?","Grass 10 000 kJ → grasshopper 1000 kJ → frog 100 kJ.\nEnergy is lost as heat, in respiration and in waste, so food chains rarely exceed 4–5 levels."],
+["Blood groups","Cross a heterozygous group A person (IᴬIᵒ) with a heterozygous group B person (IᴮIᵒ). Give the offspring.","Gametes: Iᴬ, Iᵒ × Iᴮ, Iᵒ\nOffspring: IᴬIᴮ (AB), IᴬIᵒ (A), IᴮIᵒ (B), IᵒIᵒ (O)\nRatio 1 AB : 1 A : 1 B : 1 O."],
+["Homeostasis","Explain how the body cools down on a very hot day.","Sweat glands produce more sweat; evaporation removes heat.\nSkin arterioles dilate (vasodilation), so more blood flows near the surface and loses heat.\nHair erector muscles relax, so hairs lie flat and trap less air."]);
+PRACTICE["Chem: Moles"]={focus:["Reacting masses","Molarity & dilution","Gas volumes","% yield","Titration"],notes:"A mole is 6.0 × 10²³ particles (Avogadro's number, L).\nUseful formulas:\n• moles = mass ÷ molar mass\n• moles (gas) = volume ÷ 24 dm³ at r.t.p (22.4 dm³ at s.t.p)\n• moles (solution) = molarity × volume in dm³\nMethod: 1) balance the equation, 2) change the given quantity to moles, 3) use the equation ratio, 4) change moles to what is asked.",qs:[
+["Particles","How many molecules are in 3.6 g of water? (H = 1, O = 16, L = 6 × 10²³)","Molar mass H₂O = 18\nMoles = 3.6 / 18 = 0.2\nMolecules = 0.2 × 6 × 10²³ = 1.2 × 10²³."],
+["Reacting masses","4Al + 3O₂ → 2Al₂O₃. Find the mass of Al₂O₃ formed from 2.7 g Al. (Al = 27, O = 16)","Moles Al = 2.7 / 27 = 0.1\nRatio Al : Al₂O₃ = 4 : 2, so moles Al₂O₃ = 0.05\nMolar mass Al₂O₃ = 2(27) + 3(16) = 102\nMass = 0.05 × 102 = 5.1 g."],
+["% yield","5 g of CaCO₃ is heated and 2.0 g of CaO is collected. Find the percentage yield. (Ca = 40, C = 12, O = 16)","CaCO₃ → CaO + CO₂\nMoles CaCO₃ = 5/100 = 0.05, so theoretical CaO = 0.05 × 56 = 2.8 g\n% yield = (2.0 / 2.8) × 100 = 71.4%."],
+["Dilution","What volume of 2 M HCl is needed to make 250 cm³ of 0.4 M HCl?","M₁V₁ = M₂V₂\n2 × V₁ = 0.4 × 250\nV₁ = 100/2 = 50 cm³ (add water to make 250 cm³)."],
+["Gas at s.t.p","Carbon burns completely: C + O₂ → CO₂. Find the volume of CO₂ at s.t.p from 6 g of carbon. (C = 12, molar gas volume = 22.4 dm³)","Moles C = 6/12 = 0.5\nRatio 1:1, so moles CO₂ = 0.5\nVolume = 0.5 × 22.4 = 11.2 dm³."]]};
+PRACTICE["Chem: Organic"]={focus:["Naming & isomers","Addition reactions","Polymers","Esterification","Fermentation","Combustion calculations"],notes:"Homologous series have the same general formula and similar reactions.\n• Alkanes CₙH₂ₙ₊₂ (single bonds, saturated): burn, and substitution with Cl₂ in UV light.\n• Alkenes CₙH₂ₙ (C=C, unsaturated): addition with H₂, Br₂, H₂O; polymerise; decolourise bromine water.\n• Alkanols CₙH₂ₙ₊₁OH: burn, oxidise to acids, make esters.\nPrefixes: meth 1, eth 2, prop 3, but 4, pent 5, hex 6.\nFermentation: C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂ (yeast, 25–35°C, no oxygen).",qs:[
+["Isomers","Draw and name two isomers of C₄H₁₀.","Butane: CH₃–CH₂–CH₂–CH₃ (straight chain)\n2-methylpropane: (CH₃)₂CH–CH₃ (branched chain)\nIsomers have the same molecular formula but different structures."],
+["Addition","Write the equation for ethene reacting with bromine and state what you observe.","CH₂=CH₂ + Br₂ → CH₂Br–CH₂Br (1,2-dibromoethane)\nOrange bromine water turns colourless. This is the test for unsaturation."],
+["Polymerisation","Show how polyethene forms from ethene. Why is it a problem in the environment?","n CH₂=CH₂ → (–CH₂–CH₂–)ₙ\nIt is addition polymerisation (many monomers join, no by-product).\nPlastics are non-biodegradable, so they pollute land and water."],
+["Esterification","Write the reaction of ethanol with ethanoic acid and give the conditions.","CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O\nProducts: ethyl ethanoate (a sweet-smelling ester) and water.\nConditions: warm with a few drops of concentrated H₂SO₄ as catalyst."],
+["Combustion","Find the mass of CO₂ produced when 4.6 g of ethanol burns completely. (C = 12, H = 1, O = 16)","C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O\nMolar mass ethanol = 24 + 6 + 16 = 46\nMoles = 4.6/46 = 0.1; CO₂ = 2 × 0.1 = 0.2 mol\nMass = 0.2 × 44 = 8.8 g."]]};
+PRACTICE["Chem: Metals"]={focus:["Reactivity series","Extraction (blast furnace, aluminium)","Displacement reactions","Rusting","Alloys & uses"],notes:"Reactivity series (high to low): K, Na, Ca, Mg, Al, Zn, Fe, Pb, (H), Cu, Ag, Au.\n• A more reactive metal displaces a less reactive one from its compound.\n• Extraction depends on reactivity: electrolysis (K to Al), carbon reduction (Zn to Pb), heat alone or found native (Ag, Au).\n• Rusting needs both oxygen and water. Prevent it by painting, oiling, galvanising (zinc coat) or sacrificial protection.",qs:[
+["Blast furnace","Give the main reactions in extracting iron from haematite.","C + O₂ → CO₂\nCO₂ + C → 2CO\nFe₂O₃ + 3CO → 2Fe + 3CO₂ (iron oxide is reduced)\nLimestone removes impurities: CaCO₃ → CaO + CO₂, then CaO + SiO₂ → CaSiO₃ (slag)."],
+["Displacement","Zinc is added to copper(II) sulphate solution. State observations and the equation.","Zn + CuSO₄ → ZnSO₄ + Cu\nThe blue colour fades and a brown solid (copper) forms.\nZinc is more reactive than copper. Copper cannot displace zinc."],
+["Aluminium","Describe the extraction of aluminium from alumina.","Alumina is dissolved in molten cryolite, which lowers the melting point (about 2000°C to 950°C), then electrolysed.\nCathode: Al³⁺ + 3e⁻ → Al\nAnode: 2O²⁻ → O₂ + 4e⁻\nThe carbon anodes burn away with the oxygen and must be replaced."],
+["Rusting","State the conditions for rusting and two ways to prevent it.","Iron needs both oxygen and water.\nPrevention: painting or oiling (keeps out air and water); galvanising (zinc coat protects even when scratched because zinc is more reactive)."],
+["Iron calculation","Find the mass of iron obtained from 160 tonnes of Fe₂O₃. (Fe = 56, O = 16)","Molar mass Fe₂O₃ = 2(56) + 3(16) = 160\nFe₂O₃ → 2Fe, so 160 g gives 112 g\nSo 160 tonnes gives 112 tonnes of iron."]]};
+PRACTICE["Phys: Waves"]={focus:["v = fλ","Reflection & refraction","Critical angle","Echoes","Sound & EM waves"],notes:"A wave transfers energy without moving matter.\n• Transverse (light, water): vibration at right angles to travel. Longitudinal (sound): vibration along travel.\n• v = fλ and T = 1/f.\n• Reflection: angle of incidence = angle of reflection.\n• Refraction: bending when speed changes. n = sin i / sin r = c / v.\n• Total internal reflection: light goes from dense to less dense medium with angle above the critical angle c, where sin c = 1/n.",qs:[
+["Echo","A boy hears an echo 0.6 s after shouting. If sound travels at 340 m/s, how far is the cliff?","Sound travels to the cliff and back, so 2d = vt\nd = (340 × 0.6) / 2 = 102 m."],
+["Refraction","A ray passes from air into glass with i = 50° and r = 30°. Find n and the speed of light in glass (c = 3 × 10⁸ m/s).","n = sin 50° / sin 30° = 0.766 / 0.5 = 1.53\nv = c/n = 3 × 10⁸ / 1.53 = 1.96 × 10⁸ m/s."],
+["Critical angle","Find the critical angle for glass with n = 1.5.","sin c = 1/n = 1/1.5 = 0.667\nc = sin⁻¹(0.667) = 41.8°."],
+["Wave equation","A radio wave of frequency 100 MHz travels at 3 × 10⁸ m/s. Find its wavelength.","f = 100 × 10⁶ = 1 × 10⁸ Hz\nλ = v/f = 3 × 10⁸ / 1 × 10⁸ = 3 m."],
+["Ripple tank","12 waves pass a point in 3 s and the wavelength is 5 cm. Find f and v.","f = 12/3 = 4 Hz\nv = fλ = 4 × 0.05 = 0.2 m/s."]]};
+PRACTICE["Phys: Electricity"]={focus:["Series & parallel circuits","Internal resistance (E = V + Ir)","Electrical power & cost","Charge (Q = It)","Fuses & safety"],notes:"• I = Q/t; V = IR; P = IV = I²R; energy = Pt.\n• Series: same current; R = R₁ + R₂; voltages add.\n• Parallel: same voltage; 1/R = 1/R₁ + 1/R₂; currents add.\n• A cell has e.m.f. E and internal resistance r: E = I(R + r), terminal voltage V = E − Ir.\n• Choose a fuse rated just above the normal current.",qs:[
+["Series","A 4 Ω and 6 Ω resistor are in series across 20 V. Find the current and the voltage across each.","R = 4 + 6 = 10 Ω\nI = V/R = 20/10 = 2 A\nV₄ = 2 × 4 = 8 V; V₆ = 2 × 6 = 12 V (adds to 20 V ✓)."],
+["Internal resistance","A cell of e.m.f. 1.5 V and internal resistance 0.5 Ω is connected to a 2.5 Ω resistor. Find the current and terminal voltage.","I = E/(R + r) = 1.5 / 3 = 0.5 A\nV = IR = 0.5 × 2.5 = 1.25 V\nLost volts = Ir = 0.25 V."],
+["Mixed circuit","6 Ω and 3 Ω in parallel, in series with 4 Ω, across 12 V. Find the current in each resistor.","Parallel part: 1/R = 1/6 + 1/3, so R = 2 Ω\nTotal R = 2 + 4 = 6 Ω; I = 12/6 = 2 A (through the 4 Ω)\nVoltage across the parallel part = 2 × 2 = 4 V\nCurrent in 6 Ω = 4/6 = 0.67 A; in 3 Ω = 4/3 = 1.33 A."],
+["Charge","A current of 0.5 A flows for 2 minutes. Find the charge.","Q = It = 0.5 × (2 × 60) = 60 C."],
+["Fuse","A 2.5 kW heater runs on 240 V. Find the current and choose a fuse (3 A, 5 A, 13 A).","I = P/V = 2500/240 = 10.4 A\nThe fuse must be above 10.4 A, so use the 13 A fuse."]]};
+PRACTICE["Phys: Magnetism"]={focus:["Transformers","Electromagnets","Motor effect","Generators & induction","Power transmission"],notes:"• Field lines run from North to South outside a magnet; like poles repel, unlike attract.\n• Electromagnet is stronger with more turns, more current and a soft iron core.\n• Motor effect: a current-carrying wire in a field feels a force (Fleming's left-hand rule).\n• Generator: moving a wire or magnet makes an induced e.m.f. (Faraday's law).\n• Transformer: Vₛ/Vₚ = Nₛ/Nₚ; for 100% efficiency VₚIₚ = VₛIₛ.",qs:[
+["Turns","A step-down transformer changes 240 V to 12 V. The primary has 2000 turns. Find the secondary turns.","Nₛ/Nₚ = Vₛ/Vₚ\nNₛ = 2000 × 12 / 240 = 100 turns."],
+["Efficiency","A transformer takes 0.5 A at 240 V and gives 12 V. It is 90% efficient. Find the output current.","Input power = 240 × 0.5 = 120 W\nOutput power = 0.9 × 120 = 108 W\nIₛ = 108 / 12 = 9 A."],
+["Transmission","Why is electricity transmitted at high voltage? A 100 kW supply goes through cables of 5 Ω.","P = IV, so higher V means lower current.\nAt 10 000 V: I = 100 000/10 000 = 10 A; power loss = I²R = 100 × 5 = 500 W.\nAt 1000 V: I = 100 A; loss = 10 000 × 5 = 50 000 W. High voltage cuts heat loss."],
+["Electromagnet","State three ways to strengthen an electromagnet.","Increase the number of turns of wire.\nIncrease the current.\nUse a soft iron core."],
+["Dynamo","State three ways to increase the e.m.f. of a generator.","Rotate the coil faster.\nUse a stronger magnet.\nUse more turns on the coil (or a larger area)."]]};
+PRACTICE["Phys: Radioactivity"]={focus:["Decay equations","Half-life","Properties of α, β, γ","Uses & safety","Nuclear fission & fusion"],notes:"• Alpha (⁴₂He): stopped by paper, strongly ionising. Beta (electron): stopped by thin aluminium. Gamma (EM wave): needs thick lead, weakly ionising.\n• Alpha decay: mass number −4, atomic number −2.\n• Beta decay: mass number unchanged, atomic number +1.\n• Half-life: time for the activity (or number of atoms) to halve.\nSafety: lead containers, tongs, short exposure, distance.",qs:[
+["Alpha decay","Complete: ²³⁸₉₂U → ? + ⁴₂He","Mass number: 238 − 4 = 234\nAtomic number: 92 − 2 = 90 (thorium)\n²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He."],
+["Beta decay","Complete: ¹⁴₆C → ? + ⁰₋₁e","Mass number stays 14\nAtomic number: 6 + 1 = 7 (nitrogen)\n¹⁴₆C → ¹⁴₇N + ⁰₋₁e."],
+["Half-life","A source's count rate falls from 640 to 80 counts/min in 24 days. Find its half-life.","640 → 320 → 160 → 80 is 3 half-lives\nHalf-life = 24 ÷ 3 = 8 days."],
+["Successive decays","²²⁶₈₈Ra emits one α particle then two β particles. Find the final nuclide.","After α: A = 226 − 4 = 222, Z = 88 − 2 = 86\nAfter two β: A = 222, Z = 86 + 2 = 88\nResult: ²²²₈₈Ra (an isotope of the original)."],
+["Uses & safety","Give two uses of radioisotopes and two safety precautions.","Uses: sterilising medical equipment, radiotherapy for cancer, tracers to find leaks, carbon-14 dating, thickness control in factories.\nSafety: store in lead containers, handle with tongs, limit exposure time, keep distance."]]};
+
+
+pasteBtn.addEventListener("click",()=>{ bk.style.display = bk.style.display==="none" ? "block" : "none"; });
+bkMake.addEventListener("click",()=>{
+  bkText.value = JSON.stringify(state);
+  bkText.focus(); bkText.select();
+  try{ navigator.clipboard.writeText(bkText.value).then(()=>showMsg("Backup code copied."),()=>showMsg("Select the text and copy it.")); }catch(e){ showMsg("Select the text and copy it."); }
+});
+bkRestore.addEventListener("click",()=>{
+  try{
+    const imp = JSON.parse(bkText.value.trim());
+    if(imp && Array.isArray(imp.subjects)){ state = imp; save(); examDate.value = state.exam || ""; render(); showMsg("Progress restored!"); }
+    else showMsg("That code isn’t a valid backup.");
+  }catch(e){ showMsg("Could not read that code."); }
+});
+let armed = null;
+function twice(b,key){ if(armed===key){ armed = null; return true; } armed = key; const o = b.textContent; b.textContent = "Tap again to confirm"; setTimeout(()=>{ if(armed===key) armed = null; b.textContent = o; },4000); return false; }
+function showMsg(t){ msg.textContent = t; setTimeout(()=>{ msg.textContent = ""; }, 4000); }
+// Export data to a JSON file
+document.getElementById("exportData").addEventListener("click", () => {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+  const dlAnchor = document.createElement('a');
+  dlAnchor.setAttribute("href", dataStr);
+  dlAnchor.setAttribute("download", "kcse_revision_backup.json");
+  document.body.appendChild(dlAnchor);
+  dlAnchor.click();
+  dlAnchor.remove();
+  showMsg("If no file downloaded, use “Copy/paste backup” instead.");
+});
+// Import data from a JSON file
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    try {
+      const imported = JSON.parse(event.target.result);
+      if (imported && Array.isArray(imported.subjects)) {
+        state = imported;
+        save();
+        examDate.value = state.exam || "";
+        render();
+        showMsg("Progress successfully restored!");
+      } else {
+        showMsg("Invalid backup file format.");
+      }
+    } catch(err) {
+      showMsg("Could not read backup file.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+load(); examDate.value = state.exam || ""; render();
+</script>
+</body>
+</html>
